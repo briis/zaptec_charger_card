@@ -13,6 +13,7 @@ A custom [Home Assistant](https://www.home-assistant.io/) Lovelace card for mana
 ## Features
 
 - Animated CSS/SVG illustration of the Zaptec Go 2 whose glow color and animation reflect the charger's state (disconnected, ready, scheduled, charging, finished)
+- **Animated artwork everywhere** in the style of [Ambient Icons](https://github.com/briis/Ambient-Icons): a battery-gauge car for each state-of-charge tile, a power meter whose needle follows the charge power, a cable with current running through it, a kWh meter, a clock for the schedule and enamel buttons. Built into the card, so Ambient Icons is not needed
 - Or use your own icon or image for the charger — it gets the same state-colored glow and animations
 - Live stats: price, power (kW), current (A), and session energy charged (kWh)
 - Amp-limit slider that calls `zaptec.limit_current` directly
@@ -32,6 +33,12 @@ For what changed between versions, see the [changelog](https://github.com/briis/
 ---
 
 ## Screenshots
+
+**Animated artwork (v2.1)**, all five states in dark and light theme:
+
+<img src="https://raw.githubusercontent.com/briis/zaptec_charger_card/main/images/animated_artwork.png" width="100%" alt="The card's animated artwork in all five states, dark and light theme"/>
+
+The screenshots below are from v2.0, before the new artwork.
 
 **Light theme**
 
@@ -176,9 +183,10 @@ Zaptec install.
 | `schedule_id`              | string | installation device id                  | Gives the card its own time helper + automation — only for separate schedules on two cards for the same charger   |
 | `left_soc_entity`          | string | —                                       | Optional sensor (%) shown left of the illustration, e.g. a car's battery state of charge. Hidden when unset.      |
 | `left_soc_name`            | string | —                                       | Label shown under the left sensor's value                                                                         |
-| `left_soc_icon`            | string | `mdi:car-electric`                      | Icon for the left sensor                                                                                          |
+| `left_soc_icon`            | string | — (animated car)                        | Icon for the left sensor. When unset, the card draws an animated car with a battery gauge (red ≤ 20 %, amber ≤ 50 %, green) |
+| `left_soc_charging_entity` | string | auto                                    | Sensor that says the car is charging (`on`, `charging`, …), for the animated car's charging effect. Unset: a charging sensor on the car's own device, or — with only one car tile — the charger's state |
 | `left_soc_image`           | string | —                                       | Optional image URL/path (e.g. `/local/car.png`). Overrides `left_soc_icon` when set.                              |
-| `left_soc_color`           | string | `#03a9f4`                               | Icon color for the left sensor (any CSS color); ignored when `left_soc_image` is set                              |
+| `left_soc_color`           | string | `#03a9f4`                               | Icon color for `left_soc_icon` (any CSS color); not used by the animated car or `left_soc_image`                  |
 | `right_soc_*`              |        |                                         | Same as `left_soc_*`, for the right side                                                                          |
 
 Legacy (v1) options, only used in legacy mode: `entity_is_authorized`, `entity_schedule_enabled`,

@@ -1,8 +1,15 @@
 {
   "name": "zaptec-charger-card",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "HACS custom Lovelace card for managing a Zaptec Go 2 EV charger",
-  "keywords": ["home-assistant", "hacs", "lovelace", "custom-card", "zaptec", "ev-charger"],
+  "keywords": [
+    "home-assistant",
+    "hacs",
+    "lovelace",
+    "custom-card",
+    "zaptec",
+    "ev-charger"
+  ],
   "license": "MIT",
   "scripts": {
     "build": "rollup -c",

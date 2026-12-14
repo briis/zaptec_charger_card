@@ -4,6 +4,33 @@ All notable changes to this card are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-14
+
+### Changed
+
+- **New animated artwork** in the style of [Ambient Icons](https://github.com/briis/Ambient-Icons)
+  replaces every icon in the card. It is built into the card, so Ambient Icons does not need to be
+  installed.
+  - The charger is redrawn: metal shell, dark glass front with an LED ring in the state color, and a
+    badge for the state (bolt while charging, turning clock when scheduled, check mark when finished).
+    While charging, energy runs along the cable. With no car connected, the plug sits in its holster.
+  - The car tiles show a car with a battery gauge (red ≤ 20 %, amber ≤ 50 %, green) instead of
+    `mdi:car-electric`. While the car charges, the gauge gets a bolt and a light sweep.
+  - Stats: a price tag with coins, a power meter whose needle follows the charge power, a cable with
+    current running through it, and a kWh meter whose disc turns while charging.
+  - Schedule toggle and buttons: a clock (glows and its hand turns while the schedule is on), green
+    *Start now* and red *Stop charging* enamel buttons, and the clock with a red cross for *Cancel*.
+  - Animations stop when the system asks for reduced motion.
+- `left_soc_icon` / `right_soc_icon` no longer default to `mdi:car-electric`. Set one to use an icon
+  instead of the animated car; `*_soc_image` still wins over both.
+
+### Added
+
+- `left_soc_charging_entity` / `right_soc_charging_entity`: tells the animated car that it is
+  charging. Without it the card looks for a charging sensor on the car's own device, and with a single
+  car tile it follows the charger.
+- README: image of the new artwork in all states (`images/animated_artwork.png`).
+
 ## [2.0.0] - 2026-11-19
 
 The card is now self-contained: no helpers, scripts or automations to create yourself.
@@ -93,6 +120,7 @@ Existing v1 setups keep working unchanged (see *Upgrading* below).
   start/schedule/cancel/stop actions, schedule time picker and toggle, optional car battery tiles with
   icon or image, light/dark theme, Danish and English.
 
+[2.1.0]: https://github.com/briis/zaptec_charger_card/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/briis/zaptec_charger_card/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/briis/zaptec_charger_card/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/briis/zaptec_charger_card/releases/tag/v1.0.0

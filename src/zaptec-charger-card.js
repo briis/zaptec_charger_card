@@ -8,6 +8,11 @@
  * mode.
  */
 
+import {
+  ART_STYLES, chargerArt, carArt, carClasses, priceArt, powerArt, currentArt, energyArt,
+  clockArt, cancelArt, startArt, stopArt, powerStep, currentLevel,
+} from './art.js';
+
 const TRANSLATIONS = {
   da: {
     title:               'Zaptec Go 2',
@@ -62,12 +67,14 @@ const TRANSLATIONS = {
     editor_charger_image:            'Charger image URL (optional, overrides the icon)',
     editor_left_soc_entity:          'Left car battery sensor (optional)',
     editor_left_soc_name:            'Left car name',
-    editor_left_soc_icon:            'Left car icon',
+    editor_left_soc_icon:            'Left car icon (optional, replaces the animated car)',
+    editor_left_soc_charging_entity: 'Left car charging sensor (optional, auto-detected)',
     editor_left_soc_image:           'Left car image URL (optional, overrides icon)',
     editor_left_soc_color:           'Left car icon color',
     editor_right_soc_entity:         'Right car battery sensor (optional)',
     editor_right_soc_name:           'Right car name',
-    editor_right_soc_icon:           'Right car icon',
+    editor_right_soc_icon:           'Right car icon (optional, replaces the animated car)',
+    editor_right_soc_charging_entity: 'Right car charging sensor (optional, auto-detected)',
     editor_right_soc_image:          'Right car image URL (optional, overrides icon)',
     editor_right_soc_color:          'Right car icon color',
     schedule_admin_only: 'Planlægningen skal sættes op én gang af en administrator',
@@ -133,12 +140,14 @@ const TRANSLATIONS = {
     editor_charger_image:            'Charger image URL (optional, overrides the icon)',
     editor_left_soc_entity:          'Left car battery sensor (optional)',
     editor_left_soc_name:            'Left car name',
-    editor_left_soc_icon:            'Left car icon',
+    editor_left_soc_icon:            'Left car icon (optional, replaces the animated car)',
+    editor_left_soc_charging_entity: 'Left car charging sensor (optional, auto-detected)',
     editor_left_soc_image:           'Left car image URL (optional, overrides icon)',
     editor_left_soc_color:           'Left car icon color',
     editor_right_soc_entity:         'Right car battery sensor (optional)',
     editor_right_soc_name:           'Right car name',
-    editor_right_soc_icon:           'Right car icon',
+    editor_right_soc_icon:           'Right car icon (optional, replaces the animated car)',
+    editor_right_soc_charging_entity: 'Right car charging sensor (optional, auto-detected)',
     editor_right_soc_image:          'Right car image URL (optional, overrides icon)',
     editor_right_soc_color:          'Right car icon color',
     schedule_admin_only: 'The schedule has to be set up once by an administrator',
@@ -191,12 +200,14 @@ const DEFAULTS = {
   charger_image:             null,  // e.g. /local/charger.png — overrides charger_icon
   left_soc_entity:           null,
   left_soc_name:             '',
-  left_soc_icon:             'mdi:car-electric',
+  left_soc_icon:             null,  // null = built-in animated car with SoC gauge
+  left_soc_charging_entity:  null,  // optional; else auto-detected on the car's device
   left_soc_image:            null,
   left_soc_color:            '#03a9f4',
   right_soc_entity:          null,
   right_soc_name:            '',
-  right_soc_icon:            'mdi:car-electric',
+  right_soc_icon:            null,
+  right_soc_charging_entity: null,
   right_soc_image:           null,
   right_soc_color:           '#03a9f4',
 };
@@ -300,6 +311,7 @@ const STYLES = `
   .charger-alt   { grid-column: 2; }
   #soc-right     { grid-column: 3; }
   .soc-tile ha-icon { --mdc-icon-size: 40px; }
+  .soc-tile .zc-car { width: 58px; height: 58px; margin: -6px 0 -4px; }
   .soc-tile .soc-image {
     width: 40px;
     height: 40px;
@@ -325,34 +337,14 @@ const STYLES = `
   }
   .illustration {
     width: 96px;
-    height: 130px;
+    height: 120px;
     transition: opacity 0.6s ease;
   }
-  .zc-body   { fill: #2b2f36; }
-  .zc-stripe { fill: #3f4650; }
-  .zc-cable  { stroke: #3f4650; stroke-width: 7; stroke-linecap: round; }
-  .zc-connector rect { fill: #1c1f24; }
-  .zc-connector circle { fill: #6b7280; }
-  .zc-led-outer { fill: none; stroke-width: 5; transition: stroke 0.6s ease; }
-  .zc-led-inner { transition: fill 0.6s ease; }
-
-  .illustration.state-disconnected { opacity: 0.45; }
-  .illustration.state-disconnected .zc-led-outer,
-  .illustration.state-disconnected .zc-led-inner { stroke: #8a8f98; fill: #8a8f98; }
-
-  .illustration.state-charging .zc-led-outer { animation: zc-pulse 1.6s ease-in-out infinite; }
-  .illustration.state-charging .zc-cable { stroke-dasharray: 6 6; animation: zc-flow 1.1s linear infinite; }
-
-  .illustration.state-scheduled .zc-led-outer { animation: zc-breathe 2.6s ease-in-out infinite; }
-
-  .illustration.state-ready .zc-led-outer { animation: zc-breathe 3.4s ease-in-out infinite; }
-
-  .illustration.state-finished .zc-led-outer { stroke-width: 6; }
 
   /* Custom charger icon / image: same state colour + animation language as the SVG. */
   .charger-alt {
     width: 96px;
-    height: 130px;
+    height: 120px;
     --zc-color: #8a8f98;
     transition: opacity 0.6s ease, filter 0.6s ease;
   }
@@ -373,18 +365,6 @@ const STYLES = `
   @keyframes zc-glow {
     0%, 100% { filter: drop-shadow(0 0 2px var(--zc-color)); }
     50%      { filter: drop-shadow(0 0 12px var(--zc-color)); }
-  }
-  @keyframes zc-pulse {
-    0%, 100% { stroke-width: 5; filter: drop-shadow(0 0 2px currentColor); }
-    50%      { stroke-width: 8; filter: drop-shadow(0 0 8px currentColor); }
-  }
-  @keyframes zc-breathe {
-    0%, 100% { opacity: 0.55; }
-    50%      { opacity: 1; }
-  }
-  @keyframes zc-flow {
-    from { stroke-dashoffset: 24; }
-    to   { stroke-dashoffset: 0; }
   }
 
   /* -- Status text -- */
@@ -415,7 +395,7 @@ const STYLES = `
     border-radius: 10px;
     background: var(--secondary-background-color, rgba(120,120,120,0.08));
   }
-  .stat ha-icon { --mdc-icon-size: 16px; color: var(--secondary-text-color); }
+  .stat .zc-art { width: 30px; height: 30px; }
   .stat-value {
     font-size: 14px;
     font-weight: 700;
@@ -458,8 +438,8 @@ const STYLES = `
   }
   .schedule-toggle {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: none;
     display: flex;
@@ -473,7 +453,7 @@ const STYLES = `
     background: rgba(255,179,0,0.18);
     color: #ffb300;
   }
-  .schedule-toggle ha-icon { --mdc-icon-size: 18px; }
+  .schedule-toggle .zc-art { width: 30px; height: 30px; }
 
   /* -- Action buttons -- */
   .actions {
@@ -493,16 +473,14 @@ const STYLES = `
     text-align: left;
     background: var(--secondary-background-color, rgba(120,120,120,0.08));
   }
-  .action-btn ha-icon { --mdc-icon-size: 22px; flex-shrink: 0; }
+  .action-btn .zc-art { width: 32px; height: 32px; flex-shrink: 0; }
   .action-btn .a-title { font-size: 13.5px; font-weight: 600; color: var(--primary-text-color); }
   .action-btn .a-desc   { font-size: 11px; color: var(--secondary-text-color); }
-  .action-btn.green  ha-icon { color: #4caf50; }
-  .action-btn.amber  ha-icon { color: #ffb300; }
-  .action-btn.red    ha-icon { color: #ef5350; }
   .action-btn:disabled,
   .schedule-toggle:disabled { opacity: 0.5; cursor: default; }
   .schedule-row input[type="time"]:disabled { opacity: 0.6; }
   .hidden { display: none !important; }
+${ART_STYLES}
 `;
 
 /* ---- UI Editor ---- */
@@ -549,11 +527,13 @@ function editorSchema(lang) {
         { name: 'left_soc_icon',    required: false, selector: { icon: {} } },
         { name: 'left_soc_image',   required: false, selector: { text: {} } },
         { name: 'left_soc_color',   required: false, selector: { text: {} } },
+        { name: 'left_soc_charging_entity', required: false, selector: { entity: {} } },
         { name: 'right_soc_entity', required: false, selector: { entity: { domain: 'sensor' } } },
         { name: 'right_soc_name',   required: false, selector: { text: {} } },
         { name: 'right_soc_icon',   required: false, selector: { icon: {} } },
         { name: 'right_soc_image',  required: false, selector: { text: {} } },
         { name: 'right_soc_color',  required: false, selector: { text: {} } },
+        { name: 'right_soc_charging_entity', required: false, selector: { entity: {} } },
       ],
     },
     {
@@ -705,30 +685,20 @@ class ZaptecChargerCard extends HTMLElement {
 
         <div class="illustration-wrap">
           <div class="soc-tile" id="soc-left">
-            <ha-icon id="soc-left-icon"></ha-icon>
+            ${carArt('soc-left-art')}
+            <ha-icon class="hidden" id="soc-left-icon"></ha-icon>
             <img class="soc-image hidden" id="soc-left-image" />
             <div class="soc-value" id="soc-left-value">—</div>
             <div class="soc-name" id="soc-left-name"></div>
           </div>
 
-          <svg class="illustration" id="illustration" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
-            <rect class="zc-body" x="40" y="10" width="120" height="170" rx="26"/>
-            <circle class="zc-led-outer" id="led-outer" cx="100" cy="62" r="22"/>
-            <circle class="zc-led-inner" id="led-inner" cx="100" cy="62" r="9"/>
-            <rect class="zc-stripe" x="70" y="104" width="60" height="8" rx="4"/>
-            <path class="zc-cable" d="M100,180 C58,202 58,232 100,242 C142,252 152,220 122,214" fill="none"/>
-            <g class="zc-connector">
-              <rect x="108" y="204" width="28" height="24" rx="6"/>
-              <circle cx="116" cy="212" r="2"/>
-              <circle cx="128" cy="212" r="2"/>
-              <circle cx="122" cy="220" r="2"/>
-            </g>
-          </svg>
+          ${chargerArt()}
           <ha-icon class="charger-alt hidden" id="charger-icon"></ha-icon>
           <img class="charger-alt hidden" id="charger-image" alt="" />
 
           <div class="soc-tile" id="soc-right">
-            <ha-icon id="soc-right-icon"></ha-icon>
+            ${carArt('soc-right-art')}
+            <ha-icon class="hidden" id="soc-right-icon"></ha-icon>
             <img class="soc-image hidden" id="soc-right-image" />
             <div class="soc-value" id="soc-right-value">—</div>
             <div class="soc-name" id="soc-right-name"></div>
@@ -742,22 +712,22 @@ class ZaptecChargerCard extends HTMLElement {
 
         <div class="stats-grid" id="stats-grid">
           <div class="stat">
-            <ha-icon icon="mdi:cash"></ha-icon>
+            <span id="art-price">${priceArt()}</span>
             <div class="stat-value" id="stat-price">—</div>
             <div class="stat-label" id="lbl-price"></div>
           </div>
           <div class="stat">
-            <ha-icon icon="mdi:lightning-bolt"></ha-icon>
+            <span id="art-power">${powerArt()}</span>
             <div class="stat-value" id="stat-power">—</div>
             <div class="stat-label" id="lbl-power"></div>
           </div>
           <div class="stat">
-            <ha-icon icon="mdi:current-ac"></ha-icon>
+            <span id="art-current">${currentArt()}</span>
             <div class="stat-value" id="stat-current">—</div>
             <div class="stat-label" id="lbl-current"></div>
           </div>
           <div class="stat">
-            <ha-icon icon="mdi:battery-charging-80"></ha-icon>
+            <span id="art-energy">${energyArt()}</span>
             <div class="stat-value" id="stat-energy">—</div>
             <div class="stat-label" id="lbl-energy"></div>
           </div>
@@ -774,34 +744,34 @@ class ZaptecChargerCard extends HTMLElement {
         <div class="schedule-row" id="schedule-row">
           <input type="time" id="schedule-time" step="60" />
           <button class="schedule-toggle" id="schedule-toggle">
-            <ha-icon icon="mdi:car-clock"></ha-icon>
+            ${clockArt()}
           </button>
         </div>
 
         <div class="actions" id="actions">
           <button class="action-btn green" id="btn-start">
-            <ha-icon icon="mdi:flash"></ha-icon>
+            ${startArt()}
             <div>
               <div class="a-title" id="lbl-start-title"></div>
               <div class="a-desc" id="lbl-start-desc"></div>
             </div>
           </button>
           <button class="action-btn amber" id="btn-schedule">
-            <ha-icon icon="mdi:clock-start"></ha-icon>
+            <span class="go">${clockArt()}</span>
             <div>
               <div class="a-title" id="lbl-schedule-title"></div>
               <div class="a-desc" id="lbl-schedule-desc"></div>
             </div>
           </button>
           <button class="action-btn red" id="btn-stop">
-            <ha-icon icon="mdi:stop-circle-outline"></ha-icon>
+            ${stopArt()}
             <div>
               <div class="a-title" id="lbl-stop-title"></div>
               <div class="a-desc" id="lbl-stop-desc"></div>
             </div>
           </button>
           <button class="action-btn red" id="btn-cancel">
-            <ha-icon icon="mdi:cancel"></ha-icon>
+            ${cancelArt()}
             <div>
               <div class="a-title" id="lbl-cancel-title"></div>
               <div class="a-desc" id="lbl-cancel-desc"></div>
@@ -1341,20 +1311,58 @@ class ZaptecChargerCard extends HTMLElement {
     const value = this._num(entityId);
     const icon  = $(`soc-${side}-icon`);
     const image = $(`soc-${side}-image`);
+    const car   = $(`soc-${side}-art`);
     const imageUrl = cfg[`${side}_soc_image`];
+    const iconName = cfg[`${side}_soc_icon`];
 
+    // Image > own icon > built-in animated car with a state-of-charge gauge.
+    image.classList.toggle('hidden', !imageUrl);
+    icon.classList.toggle('hidden', !!imageUrl || !iconName);
     if (imageUrl) {
       image.setAttribute('src', imageUrl);
-      image.classList.remove('hidden');
-      icon.classList.add('hidden');
-    } else {
-      image.classList.add('hidden');
-      icon.classList.remove('hidden');
-      icon.setAttribute('icon', cfg[`${side}_soc_icon`] || DEFAULTS[`${side}_soc_icon`]);
+    } else if (iconName) {
+      icon.setAttribute('icon', iconName);
       icon.style.color = cfg[`${side}_soc_color`] || DEFAULTS[`${side}_soc_color`];
     }
+    const builtIn = !imageUrl && !iconName;
+    car.setAttribute('class', `zc-art zc-car ${carClasses(value, builtIn && this._carCharging(side, entityId))}${builtIn ? '' : ' hidden'}`);
     $(`soc-${side}-value`).textContent = isNaN(value) ? '—' : `${Math.round(value)}%`;
     $(`soc-${side}-name`).textContent  = cfg[`${side}_soc_name`] || '';
+  }
+
+  /**
+   * Is this car charging? The configured charging entity, else a charging
+   * sensor on the car's own device (as Ambient Icons' ev-battery does), else —
+   * with a single car tile — the charger itself.
+   */
+  _carCharging(side, socEntity) {
+    const CHG = /^(on|true|charging|charge_in_progress|in_progress|active)$/i;
+    const explicit = this._config[`${side}_soc_charging_entity`];
+    if (explicit) return CHG.test(this._state(explicit) ?? '');
+
+    const h = this._hass;
+    const dev = h.entities?.[socEntity]?.device_id;
+    if (dev) {
+      let found = false;
+      for (const e of Object.values(h.entities)) {
+        if (e.device_id !== dev || e.entity_id === socEntity) continue;
+        const s = h.states[e.entity_id];
+        const id = e.entity_id;
+        if (!s) continue;
+        if (id.startsWith('binary_sensor.') && (s.attributes.device_class === 'battery_charging' || /charg/.test(id))
+            && !/plug|connect|cable|online|authori/.test(id)) {
+          found = true;
+          if (s.state === 'on') return true;
+        } else if (id.startsWith('sensor.') && /charging$|charging_?(state|status)$/.test(id)) {
+          found = true;
+          if (CHG.test(s.state)) return true;
+        }
+      }
+      if (found) return false;
+    }
+    const other = side === 'left' ? 'right' : 'left';
+    return !this._config[`${other}_soc_entity`]
+      && this._state(this._ent('entity_charger_mode')) === 'connected_charging';
   }
 
   _liveCurrent() {
@@ -1415,11 +1423,10 @@ class ZaptecChargerCard extends HTMLElement {
     if (chargerImage && altImage.getAttribute('src') !== chargerImage) altImage.setAttribute('src', chargerImage);
     if (chargerIcon) altIcon.setAttribute('icon', chargerIcon);
 
+    // setAttribute, not className: className is read-only on SVGElement.
     const illustration = $('illustration');
-    illustration.setAttribute('class', `illustration state-${visual}${chargerImage || chargerIcon ? ' hidden' : ''}`);
-    $('led-outer').style.stroke = color;
-    $('led-inner').style.fill   = color;
-    $('led-outer').style.color  = color; // for currentColor in the pulse filter
+    illustration.setAttribute('class', `zc-art zc-ch illustration state-${visual}${chargerImage || chargerIcon ? ' hidden' : ''}`);
+    illustration.style.setProperty('--zc-color', color);
 
     // Car battery (state of charge) tiles — optional, hidden when no entity configured
     this._updateSocTile('left', cfg);
@@ -1460,6 +1467,15 @@ class ZaptecChargerCard extends HTMLElement {
     $('stat-current').textContent = isNaN(current) ? '—' : `${this._fmt(current, 1)} A`;
     $('stat-energy').textContent  = isNaN(charged) ? '—' : `${this._fmt(charged, 1)} kWh`;
 
+    // Stat artwork follows the live values: needle, current flow, meter disc.
+    const charging = visual === 'charging';
+    const art = id => $(id).firstElementChild;
+    art('art-price').setAttribute('class',   `zc-art zc-price${charging ? ' act' : ''}`);
+    art('art-power').setAttribute('class',   `zc-art zc-power ${powerStep(power * 1000)}`);
+    art('art-current').setAttribute('class', `zc-art zc-current ${currentLevel(current)}`);
+    art('art-energy').setAttribute('class',  `zc-art zc-energy${charging ? ' act' : ''}`);
+    $('btn-stop').querySelector('.zc-art').setAttribute('class', `zc-art zc-stop${charging ? ' act' : ''}`);
+
     // Amp slider (don't fight the user mid-drag). Prefer the installation's
     // available-current setting; fall back to the measured current.
     if (!this._sliderDirty) {
@@ -1483,6 +1499,7 @@ class ZaptecChargerCard extends HTMLElement {
     timeInput.title    = canEdit ? '' : this._t('schedule_admin_only');
     const toggle = $('schedule-toggle');
     toggle.classList.toggle('active', scheduleEnabled);
+    toggle.querySelector('.zc-art').setAttribute('class', `zc-art zc-clock${scheduleEnabled ? ' active' : ''}`);
     toggle.disabled = this._busy || (!canEdit && !automationExists);
     toggle.title = this._t(scheduleEnabled ? 'schedule_toggle_on' : 'schedule_toggle_off');
 
