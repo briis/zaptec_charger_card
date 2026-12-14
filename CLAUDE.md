@@ -20,7 +20,8 @@ GitHub: https://github.com/briis/zaptec_charger_card
 ## Project structure
 
 ```
-src/zaptec-charger-card.js  — single-source card (edit this)
+src/zaptec-charger-card.js  — the card (edit this)
+src/art.js                  — animated SVG artwork + its CSS (ART_STYLES), imported by the card
 dist/zaptec-charger-card.js — built output (committed, attached to releases)
 dev-preview.html            — standalone browser harness for local dev
 images/                     — README screenshots, banner.jpg, social-preview.jpg (GitHub social card)
@@ -78,7 +79,8 @@ The `release.yml` workflow fires on the tag, runs `npm ci && npm run build`, and
 
 ## Card architecture
 
-Everything lives in **`src/zaptec-charger-card.js`** as a single ES module. No framework — plain
+Everything lives in **`src/zaptec-charger-card.js`** as a single ES module, except the artwork in
+**`src/art.js`** (rollup bundles both into one dist file). No framework — plain
 custom elements with shadow DOM.
 
 Key pieces:
@@ -183,20 +185,36 @@ time picker `input_datetime.set_datetime`, exactly as v1. All actions go through
 blocks double taps (buttons disabled while busy) and shows failures as an HA toast
 (`hass-notification`).
 
-### Illustration
+### Artwork (`src/art.js`)
 
-A single inline SVG (`#illustration`) of a wall-mounted charger with an LED ring, a stripe, a
-cable, and a connector. State is applied via `element.setAttribute('class', ...)` — **not**
-`element.className = ...`, since `className` is read-only on `SVGElement` (a `TypeError` was hit
-and fixed during initial development; don't regress this). CSS keyframes (`zc-pulse`, `zc-breathe`,
-`zc-flow`) drive the charging/scheduled/ready animations; color comes from `STATE_COLORS` applied
-inline to `stroke`/`fill` so the same markup works in both themes.
+All icons are inline SVGs in the style of Bjarne's **Ambient Icons** pack (github.com/briis/Ambient-Icons):
+128-unit grid, semi-realistic gradients, ground-shadow ellipse, brass accents, enamel badges, CSS-only
+animation driven by classes on the `<svg>`. Drawn into the card (no dependency on Ambient Icons) so
+the art can follow the card's own state. Each `*Art()` returns an svg string; `ID-` in the markup is
+replaced by a unique prefix per svg so gradient ids never collide. Colour comes from the `--ac` custom
+property (the charger reads it from `--zc-color`, the state color). Classes are set in `_update()` with
+`element.setAttribute('class', ...)` — **not** `element.className = ...`, which is read-only on
+`SVGElement` (a `TypeError` was hit and fixed during initial development; don't regress this).
 
-The user can replace the drawing with `charger_icon` (an `ha-icon`) or `charger_image` (an `<img>`;
+| Art | Classes set by `_update()` |
+|---|---|
+| `chargerArt` (`#illustration`) | `state-<visual>`: LED ring pulse/breathe, cable flow + bolt badge (charging), clock badge (scheduled), check badge (finished), plug in holster (disconnected) |
+| `carArt` (`#soc-<side>-art`) | `carClasses(pct, charging)`: `lv0`–`lv20` gauge fill, `ev-low/mid/ok` colour, `ev-chg` (from `_carCharging()`), `logo` (emblem `<image>` href = `*_soc_logo`); paint via `--paint`/`--paint-hi`/`--paint-lo` from `*_soc_color` (color-mix) |
+| `priceArt`, `energyArt` | `act` while charging |
+| `powerArt` | `powerStep(W)`: needle `g0`–`g8` (log scale) + `act` |
+| `currentArt` | `currentLevel(A)`: `p0`–`p3` flow speed |
+| `clockArt` (toggle; inside `.go` = Schedule start with arrow badge) | `active` when the schedule is on |
+| `startArt`, `stopArt` (`act` while charging), `cancelArt` | — |
+
+The user can replace the charger with `charger_icon` (an `ha-icon`) or `charger_image` (an `<img>`;
 wins over the icon). Both are `.charger-alt` elements in grid column 2, next to the SVG; `_update()`
 hides whichever two aren't in use. They get the same `state-*` classes and a `--zc-color` custom
 property (the state color), which drives the icon color and a `drop-shadow` glow (`zc-glow` keyframes
 while charging, `zc-breathe` for scheduled/ready, grayscale + low opacity when disconnected).
+Likewise `*_soc_image` > `*_soc_icon` > the animated car on the SoC tiles.
+
+`images/animated_artwork.png` (README) is rendered with headless Chrome from a throw-away page that
+mounts five cards (one per state) with a fake `hass`, in dark and light theme.
 
 ## README links and images
 
