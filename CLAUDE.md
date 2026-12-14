@@ -199,7 +199,7 @@ property (the charger reads it from `--zc-color`, the state color). Classes are 
 | Art | Classes set by `_update()` |
 |---|---|
 | `chargerArt` (`#illustration`) | `state-<visual>`: LED ring pulse/breathe, cable flow + bolt badge (charging), clock badge (scheduled), check badge (finished), plug in holster (disconnected) |
-| `carArt` (`#soc-<side>-art`) | `carClasses(pct, charging)`: `lv0`–`lv20` gauge fill, `ev-low/mid/ok` colour, `ev-chg` (from `_carCharging()`) |
+| `carArt` (`#soc-<side>-art`) | `carClasses(pct, charging)`: `lv0`–`lv20` gauge fill, `ev-low/mid/ok` colour, `ev-chg` (from `_carCharging()`), `logo` (emblem `<image>` href = `*_soc_logo`); paint via `--paint`/`--paint-hi`/`--paint-lo` from `*_soc_color` (color-mix) |
 | `priceArt`, `energyArt` | `act` while charging |
 | `powerArt` | `powerStep(W)`: needle `g0`–`g8` (log scale) + `act` |
 | `currentArt` | `currentLevel(A)`: `p0`–`p3` flow speed |

@@ -82,7 +82,8 @@ ${badge(88, 108, 15, '<path class="ch-tick" d="M81.5 108.5l4.5 4.5 9-10" fill="n
 
 export const carArt = id => svg('zc-car', `<defs>
 <radialGradient id="ID-sh"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-<linearGradient id="ID-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".55" stop-color="#d4dae1"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient>
+<linearGradient id="ID-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--paint-hi,#f4f6f9)"/><stop offset=".55" style="stop-color:var(--paint,#d4dae1)"/><stop offset="1" style="stop-color:var(--paint-lo,#9aa5b1)"/></linearGradient>
+<clipPath id="ID-lc"><circle cx="104" cy="98" r="18"/></clipPath>
 <linearGradient id="ID-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6b7c"/><stop offset="1" stop-color="#2a3440"/></linearGradient>
 <radialGradient id="ID-tyre" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#3a4350"/><stop offset="1" stop-color="#1b2026"/></radialGradient>
 <radialGradient id="ID-rim" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f4f6f9"/><stop offset="1" stop-color="#8f98a3"/></radialGradient>
@@ -113,7 +114,10 @@ export const carArt = id => svg('zc-car', `<defs>
 <g clip-path="url(#ID-cl)"><g class="ev-fill"><rect x="25" y="11" width="72" height="22" style="fill:var(--ac)"/><rect x="25" y="11" width="72" height="22" fill="url(#ID-cell)"/></g>
 <rect class="ev-sweep" x="5" y="11" width="24" height="22" fill="url(#ID-sweep)"/></g>
 <path d="M39.4 11v22M53.8 11v22M68.2 11v22M82.6 11v22" stroke="#2a313a" stroke-width="2"/>
-<path class="ev-bolt" d="M64.5 5l-11.5 17h8l-4 14 13.5-18.5h-8.3z" fill="#fff" stroke="#2a313a" stroke-width="1.2" stroke-linejoin="round"/>`,
+<path class="ev-bolt" d="M64.5 5l-11.5 17h8l-4 14 13.5-18.5h-8.3z" fill="#fff" stroke="#2a313a" stroke-width="1.2" stroke-linejoin="round"/>
+<g class="ev-emblem"><circle cx="104" cy="101" r="23" fill="#8f98a3"/><circle cx="104" cy="98" r="23" fill="url(#ID-rim)" stroke="#aab2bc" stroke-width="1"/>
+<circle cx="104" cy="98" r="19" fill="#fff"/><image class="ev-logo" x="86.5" y="80.5" width="35" height="35" preserveAspectRatio="xMidYMid meet" clip-path="url(#ID-lc)"/>
+<path d="M89 89a17 17 0 0 1 20-8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></g>`,
 undefined, id);
 
 /** Classes for carArt from a state of charge (0–100 or NaN) and whether the car charges. */
@@ -281,6 +285,7 @@ export const ART_STYLES = `
   .zc-car .ev-fill { transform-box: view-box; transform-origin: 25px 22px; transform: scaleX(0); transition: transform .8s ease; }
   ${Array.from({ length: 21 }, (_, i) => `.zc-car.lv${i} .ev-fill { transform: scaleX(${Math.max(i, 1) / 20}); }`).join('\n  ')}
   .zc-car.ev-na .ev-fill { transform: scaleX(0); }
+  .zc-car:not(.logo) .ev-emblem { display: none; }
   .zc-car .ev-bolt, .zc-car .ev-cable, .zc-car .ev-glow, .zc-car .ev-sweep { opacity: 0; transition: opacity .4s ease; }
   .zc-car.ev-chg .ev-bolt  { opacity: 1; animation: zc-blink 1.6s ease-in-out infinite; }
   .zc-car.ev-chg .ev-cable { opacity: 1; }

@@ -70,13 +70,15 @@ const TRANSLATIONS = {
     editor_left_soc_icon:            'Left car icon (optional, replaces the animated car)',
     editor_left_soc_charging_entity: 'Left car charging sensor (optional, auto-detected)',
     editor_left_soc_image:           'Left car image URL (optional, overrides icon)',
-    editor_left_soc_color:           'Left car icon color',
+    editor_left_soc_color:           'Left car color (icon, or the animated car\'s paint)',
+    editor_left_soc_logo:            'Left car logo image URL (emblem on the animated car)',
     editor_right_soc_entity:         'Right car battery sensor (optional)',
     editor_right_soc_name:           'Right car name',
     editor_right_soc_icon:           'Right car icon (optional, replaces the animated car)',
     editor_right_soc_charging_entity: 'Right car charging sensor (optional, auto-detected)',
     editor_right_soc_image:          'Right car image URL (optional, overrides icon)',
-    editor_right_soc_color:          'Right car icon color',
+    editor_right_soc_color:          'Right car color (icon, or the animated car\'s paint)',
+    editor_right_soc_logo:           'Right car logo image URL (emblem on the animated car)',
     schedule_admin_only: 'Planlægningen skal sættes op én gang af en administrator',
     action_failed:       'Zaptec-kortet: handlingen fejlede ({error})',
     editor_charger_device_id:        'Zaptec charger (optional, auto-detected)',
@@ -143,13 +145,15 @@ const TRANSLATIONS = {
     editor_left_soc_icon:            'Left car icon (optional, replaces the animated car)',
     editor_left_soc_charging_entity: 'Left car charging sensor (optional, auto-detected)',
     editor_left_soc_image:           'Left car image URL (optional, overrides icon)',
-    editor_left_soc_color:           'Left car icon color',
+    editor_left_soc_color:           'Left car color (icon, or the animated car\'s paint)',
+    editor_left_soc_logo:            'Left car logo image URL (emblem on the animated car)',
     editor_right_soc_entity:         'Right car battery sensor (optional)',
     editor_right_soc_name:           'Right car name',
     editor_right_soc_icon:           'Right car icon (optional, replaces the animated car)',
     editor_right_soc_charging_entity: 'Right car charging sensor (optional, auto-detected)',
     editor_right_soc_image:          'Right car image URL (optional, overrides icon)',
-    editor_right_soc_color:          'Right car icon color',
+    editor_right_soc_color:          'Right car color (icon, or the animated car\'s paint)',
+    editor_right_soc_logo:           'Right car logo image URL (emblem on the animated car)',
     schedule_admin_only: 'The schedule has to be set up once by an administrator',
     action_failed:       'Zaptec card: action failed ({error})',
     editor_charger_device_id:        'Zaptec charger (optional, auto-detected)',
@@ -203,13 +207,15 @@ const DEFAULTS = {
   left_soc_icon:             null,  // null = built-in animated car with SoC gauge
   left_soc_charging_entity:  null,  // optional; else auto-detected on the car's device
   left_soc_image:            null,
-  left_soc_color:            '#03a9f4',
+  left_soc_color:            null,  // colour of left_soc_icon, or the animated car's paint
+  left_soc_logo:             null,  // image shown as an emblem on the animated car
   right_soc_entity:          null,
   right_soc_name:            '',
   right_soc_icon:            null,
   right_soc_charging_entity: null,
   right_soc_image:           null,
-  right_soc_color:           '#03a9f4',
+  right_soc_color:           null,
+  right_soc_logo:            null,
 };
 
 /*
@@ -311,7 +317,7 @@ const STYLES = `
   .charger-alt   { grid-column: 2; }
   #soc-right     { grid-column: 3; }
   .soc-tile ha-icon { --mdc-icon-size: 40px; }
-  .soc-tile .zc-car { width: 58px; height: 58px; margin: -6px 0 -4px; }
+  .soc-tile .zc-car { width: 72px; height: 72px; margin: -10px 0 -6px; }
   .soc-tile .soc-image {
     width: 40px;
     height: 40px;
@@ -527,12 +533,14 @@ function editorSchema(lang) {
         { name: 'left_soc_icon',    required: false, selector: { icon: {} } },
         { name: 'left_soc_image',   required: false, selector: { text: {} } },
         { name: 'left_soc_color',   required: false, selector: { text: {} } },
+        { name: 'left_soc_logo',    required: false, selector: { text: {} } },
         { name: 'left_soc_charging_entity', required: false, selector: { entity: {} } },
         { name: 'right_soc_entity', required: false, selector: { entity: { domain: 'sensor' } } },
         { name: 'right_soc_name',   required: false, selector: { text: {} } },
         { name: 'right_soc_icon',   required: false, selector: { icon: {} } },
         { name: 'right_soc_image',  required: false, selector: { text: {} } },
         { name: 'right_soc_color',  required: false, selector: { text: {} } },
+        { name: 'right_soc_logo',   required: false, selector: { text: {} } },
         { name: 'right_soc_charging_entity', required: false, selector: { entity: {} } },
       ],
     },
@@ -1322,10 +1330,22 @@ class ZaptecChargerCard extends HTMLElement {
       image.setAttribute('src', imageUrl);
     } else if (iconName) {
       icon.setAttribute('icon', iconName);
-      icon.style.color = cfg[`${side}_soc_color`] || DEFAULTS[`${side}_soc_color`];
+      icon.style.color = cfg[`${side}_soc_color`] || '#03a9f4';
     }
     const builtIn = !imageUrl && !iconName;
-    car.setAttribute('class', `zc-art zc-car ${carClasses(value, builtIn && this._carCharging(side, entityId))}${builtIn ? '' : ' hidden'}`);
+    const logo = cfg[`${side}_soc_logo`];
+    car.setAttribute('class', `zc-art zc-car ${carClasses(value, builtIn && this._carCharging(side, entityId))}${logo ? ' logo' : ''}${builtIn ? '' : ' hidden'}`);
+    if (builtIn) {
+      const logoEl = car.querySelector('.ev-logo');
+      if (logo && logoEl.getAttribute('href') !== logo) logoEl.setAttribute('href', logo);
+      // Paint: the configured colour with a lighter top and a darker sill, like the metal default.
+      const paint = cfg[`${side}_soc_color`];
+      for (const [prop, val] of [
+        ['--paint-hi', paint && `color-mix(in srgb, ${paint} 55%, #fff)`],
+        ['--paint',    paint],
+        ['--paint-lo', paint && `color-mix(in srgb, ${paint} 60%, #000)`],
+      ]) val ? car.style.setProperty(prop, val) : car.style.removeProperty(prop);
+    }
     $(`soc-${side}-value`).textContent = isNaN(value) ? '—' : `${Math.round(value)}%`;
     $(`soc-${side}-name`).textContent  = cfg[`${side}_soc_name`] || '';
   }

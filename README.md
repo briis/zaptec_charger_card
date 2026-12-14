@@ -186,7 +186,8 @@ Zaptec install.
 | `left_soc_icon`            | string | — (animated car)                        | Icon for the left sensor. When unset, the card draws an animated car with a battery gauge (red ≤ 20 %, amber ≤ 50 %, green) |
 | `left_soc_charging_entity` | string | auto                                    | Sensor that says the car is charging (`on`, `charging`, …), for the animated car's charging effect. Unset: a charging sensor on the car's own device, or — with only one car tile — the charger's state |
 | `left_soc_image`           | string | —                                       | Optional image URL/path (e.g. `/local/car.png`). Overrides `left_soc_icon` when set.                              |
-| `left_soc_color`           | string | `#03a9f4`                               | Icon color for `left_soc_icon` (any CSS color); not used by the animated car or `left_soc_image`                  |
+| `left_soc_color`           | string | —                                       | Any CSS color. Paints the animated car (e.g. `#1d2024` for a black car), or colors `left_soc_icon` (default `#03a9f4`) |
+| `left_soc_logo`            | string | —                                       | Image URL/path (e.g. `/local/images/mercedes.png`) shown as a round emblem on the animated car, so two cars are easy to tell apart. A square, transparent or white-background logo works best |
 | `right_soc_*`              |        |                                         | Same as `left_soc_*`, for the right side                                                                          |
 
 Legacy (v1) options, only used in legacy mode: `entity_is_authorized`, `entity_schedule_enabled`,

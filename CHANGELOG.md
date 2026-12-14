@@ -21,11 +21,15 @@ All notable changes to this card are documented here. The format follows
   - Schedule toggle and buttons: a clock (glows and its hand turns while the schedule is on), green
     *Start now* and red *Stop charging* enamel buttons, and the clock with a red cross for *Cancel*.
   - Animations stop when the system asks for reduced motion.
+- `left_soc_color` / `right_soc_color` now also paint the animated car (lighter roof, darker sill),
+  and no longer default to `#03a9f4` (icons still use that when unset).
 - `left_soc_icon` / `right_soc_icon` no longer default to `mdi:car-electric`. Set one to use an icon
   instead of the animated car; `*_soc_image` still wins over both.
 
 ### Added
 
+- `left_soc_logo` / `right_soc_logo`: an image (for example the car brand's logo) shown as a round
+  emblem on the animated car, so two cars are easy to tell apart.
 - `left_soc_charging_entity` / `right_soc_charging_entity`: tells the animated car that it is
   charging. Without it the card looks for a charging sensor on the car's own device, and with a single
   car tile it follows the charger.
