@@ -4,6 +4,12 @@ All notable changes to this card are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed
+
+- README: the old screenshots from before v2.0. The image of the current artwork shows all five states.
+
 ## [2.1.0] - 2026-12-14
 
 ### Changed
@@ -124,6 +130,7 @@ Existing v1 setups keep working unchanged (see *Upgrading* below).
   start/schedule/cancel/stop actions, schedule time picker and toggle, optional car battery tiles with
   icon or image, light/dark theme, Danish and English.
 
+[Unreleased]: https://github.com/briis/zaptec_charger_card/compare/v2.1.0...HEAD
 [2.1.0]: https://github.com/briis/zaptec_charger_card/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/briis/zaptec_charger_card/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/briis/zaptec_charger_card/compare/v1.0.0...v1.0.1
